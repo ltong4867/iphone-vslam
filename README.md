@@ -2,6 +2,15 @@
 
 A real-time Visual Simultaneous Localization and Mapping (VSLAM) system that captures environment data from an iPhone camera and renders it dynamically on a Mac. The system supports both iPhones with and without LiDAR sensors and provides distance estimation to objects in the environment.
 
+> 📚 **New here?** Check the [Documentation Index](DOCUMENTATION_INDEX.md) for guided navigation through all documentation.
+
+## Quick Links
+- 🚀 [Quick Start Guide](SETUP.md) - Get up and running in 5 minutes
+- 🔧 [Xcode Setup Guide](XCODE_SETUP.md) - Detailed build instructions
+- ❓ [FAQ](FAQ.md) - Answers to 50+ common questions
+- 🐛 [Troubleshooting](TROUBLESHOOTING.md) - Solutions to common problems
+- 🏗️ [Architecture](ARCHITECTURE.md) - System design and technical details
+
 ## Features
 
 - **Real-Time 3D Mapping**: Live visualization of the environment as captured by the iPhone
