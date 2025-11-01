@@ -132,9 +132,13 @@ struct ConnectionView: View {
                 }
             }
             .navigationTitle("Connection Settings")
-            .navigationBarItems(trailing: Button("Done") {
-                dismiss()
-            })
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
         }
     }
 }

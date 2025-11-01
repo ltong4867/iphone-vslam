@@ -92,20 +92,23 @@ struct SceneViewContainer: NSViewRepresentable {
             
             // Add feature points
             if parent.vslamViewModel.showFeaturePoints {
-                featurePointsNode = createFeaturePointsNode(parent.vslamViewModel.featurePoints)
-                scene.rootNode.addChildNode(featurePointsNode!)
+                let newFeaturePointsNode = createFeaturePointsNode(parent.vslamViewModel.featurePoints)
+                featurePointsNode = newFeaturePointsNode
+                scene.rootNode.addChildNode(newFeaturePointsNode)
             }
             
             // Add planes
             if parent.vslamViewModel.showPlanes {
-                planesNode = createPlanesNode(parent.vslamViewModel.planes)
-                scene.rootNode.addChildNode(planesNode!)
+                let newPlanesNode = createPlanesNode(parent.vslamViewModel.planes)
+                planesNode = newPlanesNode
+                scene.rootNode.addChildNode(newPlanesNode)
             }
             
             // Add camera path
             if parent.vslamViewModel.showCameraPath {
-                cameraPathNode = createCameraPathNode(parent.vslamViewModel.cameraPath)
-                scene.rootNode.addChildNode(cameraPathNode!)
+                let newCameraPathNode = createCameraPathNode(parent.vslamViewModel.cameraPath)
+                cameraPathNode = newCameraPathNode
+                scene.rootNode.addChildNode(newCameraPathNode)
             }
         }
         
