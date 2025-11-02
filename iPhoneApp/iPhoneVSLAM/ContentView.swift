@@ -9,6 +9,24 @@ struct ContentView: View {
             ARViewContainer(arViewModel: arViewModel)
                 .edgesIgnoringSafeArea(.all)
             
+            // Loading indicator while AR initializes
+            if !arViewModel.isARSessionReady {
+                VStack(spacing: 20) {
+                    ProgressView()
+                        .scaleEffect(1.5)
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                    Text("Initializing AR Session...")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                    Text(arViewModel.statusText)
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.8))
+                }
+                .padding(40)
+                .background(Color.black.opacity(0.7))
+                .cornerRadius(20)
+            }
+            
             VStack {
                 // Status bar at top
                 HStack {
@@ -39,6 +57,8 @@ struct ContentView: View {
                             .background(Color.blue.opacity(0.7))
                             .clipShape(Circle())
                     }
+                    .disabled(!arViewModel.isARSessionReady)
+                    .opacity(arViewModel.isARSessionReady ? 1.0 : 0.5)
                 }
                 .padding()
                 .background(Color.black.opacity(0.5))
@@ -61,6 +81,8 @@ struct ContentView: View {
                         .background(Color.black.opacity(0.7))
                         .cornerRadius(10)
                     }
+                    .disabled(!arViewModel.isARSessionReady)
+                    .opacity(arViewModel.isARSessionReady ? 1.0 : 0.5)
                     
                     Button(action: {
                         arViewModel.toggleStreaming()
@@ -76,6 +98,8 @@ struct ContentView: View {
                         .background(arViewModel.isStreaming ? Color.orange.opacity(0.7) : Color.green.opacity(0.7))
                         .cornerRadius(10)
                     }
+                    .disabled(!arViewModel.isARSessionReady)
+                    .opacity(arViewModel.isARSessionReady ? 1.0 : 0.5)
                 }
                 .padding()
             }
