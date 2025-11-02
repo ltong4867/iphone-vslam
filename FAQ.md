@@ -253,9 +253,31 @@ Info.plist should NOT be in Copy Bundle Resources because Xcode automatically pr
 
 ### Q: What permissions does the app need?
 **A:**
-- **Camera**: Required for ARKit and VSLAM
-- **Local Network**: Required to connect to Mac
-- Both are clearly disclosed in the app
+- **iPhone App:**
+  - **Camera**: Required for ARKit and VSLAM
+  - **Local Network**: Required to connect to Mac
+  - Both are clearly disclosed in the app
+- **Mac App:**
+  - **Incoming Network Connections**: Required to run the server on port 8080
+  - **Outgoing Network Connections**: For future features
+  - These must be added in Xcode under Signing & Capabilities
+
+### Q: The Mac app says "Server Stopped" and won't start. What's wrong?
+**A:** The Mac app needs network entitlements:
+1. In Xcode, select MacVSLAM target
+2. Go to Signing & Capabilities
+3. Add "Incoming Connections (Server)" capability
+4. Add "Outgoing Connections (Client)" capability
+5. Rebuild the app
+
+Without these, macOS sandbox prevents the app from binding to port 8080.
+
+### Q: iPhone app doesn't ask for camera permission. How do I fix it?
+**A:**
+1. Ensure "Camera" capability is added in Xcode (target → Signing & Capabilities)
+2. Delete the app and reinstall (triggers fresh permission prompt)
+3. Or manually enable: Settings → Privacy & Security → Camera → iPhoneVSLAM
+4. Restart the device if permissions seem stuck
 
 ---
 

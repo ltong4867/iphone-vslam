@@ -67,11 +67,16 @@ To avoid "Multiple commands produce Info.plist" error:
 
 ### Step 6: Add Required Capabilities
 
+The iPhone app requires camera and network access:
+
 1. Select the project in navigator
 2. Select **iPhoneVSLAM** target
 3. Go to **Signing & Capabilities** tab
-4. Click **+ Capability**
-5. Add **"Access WiFi Information"**
+4. Click **+ Capability** and add:
+   - **"Camera"** - Required for AR tracking
+   - **"Access WiFi Information"** - Required for network discovery
+
+**Note:** The Info.plist already includes usage description strings (`NSCameraUsageDescription` and `NSLocalNetworkUsageDescription`). These will be shown to users when permission is requested.
 
 ### Step 7: Configure Signing
 
@@ -153,13 +158,27 @@ To avoid "Multiple commands produce Info.plist" error:
 5. **If you see `Info.plist` listed**, select it and click the **-** (minus) button to remove it
 6. Info.plist should NOT be in Copy Bundle Resources (Xcode handles it automatically)
 
-### Step 6: Configure Signing
+### Step 6: Configure Signing and Network Capabilities
 
 1. Select the project in navigator
 2. Select **MacVSLAM** target
 3. Go to **Signing & Capabilities** tab:
    - Check **"Automatically manage signing"**
    - Select your **Team**
+
+**Important: Add Network Capabilities**
+
+The Mac app needs network entitlements to act as a server:
+
+1. In **Signing & Capabilities** tab, click **+ Capability**
+2. Add **"Incoming Connections (Server)"**
+3. Add **"Outgoing Connections (Client)"** (for future features)
+
+Without these capabilities, you'll see "Operation not permitted" errors when the app tries to bind to port 8080.
+
+**Note:** If you're using App Sandbox, these capabilities will be added as entitlements. If the app still can't bind to the port, you may need to:
+- Disable App Sandbox temporarily for development, OR
+- Add a network exception in your entitlements file
 
 ### Step 7: Configure Firewall (Important!)
 
