@@ -6,8 +6,14 @@ struct ARViewContainer: UIViewRepresentable {
     let arViewModel: ARViewModel
     
     func makeUIView(context: Context) -> ARView {
+        // Create ARView with minimal initial setup
         let arView = ARView(frame: .zero)
-        arViewModel.setupARView(arView)
+        
+        // Defer AR session setup to avoid blocking main thread
+        DispatchQueue.main.async {
+            arViewModel.setupARView(arView)
+        }
+        
         return arView
     }
     
