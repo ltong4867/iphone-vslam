@@ -127,14 +127,9 @@ extension ARViewModel: ARSessionDelegate {
         // Only process and send frame data if actually streaming and connected
         guard isStreaming, isConnected, let networkManager = networkManager else { return }
         
-        // Extract frame data synchronously (ARFrame is not thread-safe)
-        // but do JSON serialization on background thread to avoid blocking
+        // Prepare and send frame data (ARFrame must be accessed synchronously)
         let frameData = prepareFrameData(frame)
-        
-        // Send data on background thread
-        DispatchQueue.global(qos: .userInitiated).async {
-            networkManager.sendFrameData(frameData)
-        }
+        networkManager.sendFrameData(frameData)
     }
     
     private func getTrackingStateDescription(_ state: ARCamera.TrackingState) -> String {
