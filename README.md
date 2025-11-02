@@ -176,6 +176,14 @@ Where:
 
 ## Troubleshooting
 
+### Build Error: "Multiple commands produce Info.plist"
+This is a common Xcode build issue. Quick fix:
+1. In Xcode: Select target → Build Phases → Copy Bundle Resources
+2. Remove `Info.plist` if it appears in the list
+3. Clean build folder (⇧⌘K) and rebuild
+
+📖 **Detailed fix guide**: See [FIX_INFO_PLIST_ERROR.md](FIX_INFO_PLIST_ERROR.md)
+
 ### iPhone can't connect to Mac
 - Verify both devices are on the same WiFi network
 - Check Mac's firewall settings (System Preferences → Security & Privacy → Firewall)
