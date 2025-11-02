@@ -27,38 +27,26 @@ class ARViewModel: NSObject, ObservableObject {
         self.arSession = arView.session
         arView.session.delegate = self
         
-        // Start AR session asynchronously to avoid blocking UI
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        // Configure and start AR session
+        let configuration = ARWorldTrackingConfiguration()
+        
+        // Check for LiDAR availability
+        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
+            configuration.sceneReconstruction = .mesh
+            hasLiDAR = true
+        }
+        
+        // Enable plane detection
+        configuration.planeDetection = [.horizontal, .vertical]
+        
+        // Run the session
+        arView.session.run(configuration)
+        
+        // Update ready state - single UI update
+        DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            
-            // Configure AR session
-            let configuration = ARWorldTrackingConfiguration()
-            
-            // Enable scene depth if LiDAR is available
-            if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-                configuration.sceneReconstruction = .mesh
-                DispatchQueue.main.async {
-                    self.hasLiDAR = true
-                    self.statusText = "LiDAR enabled"
-                }
-            } else {
-                DispatchQueue.main.async {
-                    self.hasLiDAR = false
-                    self.statusText = "Visual tracking only"
-                }
-            }
-            
-            // Enable plane detection
-            configuration.planeDetection = [.horizontal, .vertical]
-            
-            // Run the session
-            arView.session.run(configuration)
-            
-            // Update UI on main thread
-            DispatchQueue.main.async {
-                self.isARSessionReady = true
-                self.statusText = self.hasLiDAR ? "Ready with LiDAR" : "Ready"
-            }
+            self.isARSessionReady = true
+            self.statusText = self.hasLiDAR ? "Ready with LiDAR" : "Ready"
         }
     }
     
@@ -116,37 +104,40 @@ extension ARViewModel: ARSessionDelegate {
         guard currentTime - lastFrameTime >= frameInterval else { return }
         lastFrameTime = currentTime
         
-        // Update tracking state
-        DispatchQueue.main.async { [weak self] in
-            self?.updateTrackingState(frame.camera.trackingState)
+        // Update tracking state only if changed to avoid unnecessary UI updates
+        let newTrackingState = getTrackingStateDescription(frame.camera.trackingState)
+        if newTrackingState != trackingStateDescription {
+            DispatchQueue.main.async { [weak self] in
+                self?.trackingStateDescription = newTrackingState
+            }
         }
         
-        // Send frame data if streaming and connected
+        // Only process and send frame data if actually streaming and connected
         guard isStreaming, isConnected, let networkManager = networkManager else { return }
         
-        // Prepare frame data
+        // Prepare and send frame data (ARFrame must be accessed synchronously)
         let frameData = prepareFrameData(frame)
         networkManager.sendFrameData(frameData)
     }
     
-    private func updateTrackingState(_ state: ARCamera.TrackingState) {
+    private func getTrackingStateDescription(_ state: ARCamera.TrackingState) -> String {
         switch state {
         case .normal:
-            trackingStateDescription = "Normal"
+            return "Normal"
         case .notAvailable:
-            trackingStateDescription = "Not Available"
+            return "Not Available"
         case .limited(let reason):
             switch reason {
             case .excessiveMotion:
-                trackingStateDescription = "Limited: Excessive Motion"
+                return "Limited: Excessive Motion"
             case .insufficientFeatures:
-                trackingStateDescription = "Limited: Insufficient Features"
+                return "Limited: Insufficient Features"
             case .initializing:
-                trackingStateDescription = "Initializing"
+                return "Initializing"
             case .relocalizing:
-                trackingStateDescription = "Relocalizing"
+                return "Relocalizing"
             @unknown default:
-                trackingStateDescription = "Limited: Unknown"
+                return "Limited: Unknown"
             }
         }
     }

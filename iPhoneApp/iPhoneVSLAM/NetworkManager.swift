@@ -6,6 +6,8 @@ class NetworkManager {
     private let host: String
     private let port: UInt16
     private let queue = DispatchQueue(label: "com.vslam.network")
+    private var isSending = false
+    private let sendLock = NSLock()
     
     init(host: String, port: UInt16) {
         self.host = host
@@ -46,21 +48,36 @@ class NetworkManager {
             return
         }
         
+        // Skip if previous send is still in progress to prevent backlog
+        sendLock.lock()
+        guard !isSending else {
+            sendLock.unlock()
+            return
+        }
+        isSending = true
+        sendLock.unlock()
+        
         // Send data length first (4 bytes)
         var length = UInt32(data.count).bigEndian
         let lengthData = Data(bytes: &length, count: MemoryLayout<UInt32>.size)
         
-        connection.send(content: lengthData, completion: .contentProcessed { error in
+        connection.send(content: lengthData, completion: .contentProcessed { [weak self] error in
             if let error = error {
                 print("Error sending length: \(error)")
+                self?.sendLock.lock()
+                self?.isSending = false
+                self?.sendLock.unlock()
                 return
             }
             
             // Then send the actual data
-            connection.send(content: data, completion: .contentProcessed { error in
+            connection.send(content: data, completion: .contentProcessed { [weak self] error in
                 if let error = error {
                     print("Error sending data: \(error)")
                 }
+                self?.sendLock.lock()
+                self?.isSending = false
+                self?.sendLock.unlock()
             })
         })
     }
