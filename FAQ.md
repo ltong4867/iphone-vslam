@@ -42,6 +42,17 @@
 3. Ensure your device is registered in your Apple Developer account
 4. Try cleaning the build folder (⇧⌘K) and rebuilding
 
+### Q: I get "Multiple commands produce Info.plist" error when building. How do I fix it?
+**A:** This occurs when Info.plist is accidentally added to the Copy Bundle Resources build phase. To fix:
+1. In Xcode, select your project in the navigator
+2. Select the target (iPhoneVSLAM or MacVSLAM)
+3. Go to **Build Phases** tab
+4. Expand **Copy Bundle Resources**
+5. If you see `Info.plist` listed, select it and click the **-** (minus) button to remove it
+6. Clean build folder (⇧⌘K) and rebuild
+
+Info.plist should NOT be in Copy Bundle Resources because Xcode automatically processes it. Having it in both places causes a conflict.
+
 ---
 
 ## Connection Issues

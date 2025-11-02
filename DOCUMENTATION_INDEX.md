@@ -61,6 +61,7 @@ New to the project? Start with these documents in order:
 | Connect iPhone to Mac | SETUP.md | Step 4 |
 | Measure distances | VISUAL_GUIDE.md | Distance Measurement |
 | Fix connection issues | TROUBLESHOOTING.md | Connection Problems |
+| Fix Info.plist build error | FIX_INFO_PLIST_ERROR.md | Step-by-step guide |
 | Improve tracking | FAQ.md | Performance and Quality |
 | Understand architecture | ARCHITECTURE.md | Overview |
 | Check setup | verify_setup.sh | Run script |
@@ -98,13 +99,14 @@ New to the project? Start with these documents in order:
 | README.md | 8.8 KB | Project overview | Everyone |
 | SETUP.md | 3.1 KB | Quick start | Users |
 | XCODE_SETUP.md | 7.6 KB | Build guide | Users |
+| FIX_INFO_PLIST_ERROR.md | 4.7 KB | Build fix guide | Users |
 | ARCHITECTURE.md | 8.7 KB | Technical design | Developers |
 | VISUAL_GUIDE.md | 9.7 KB | UI reference | Users |
 | FAQ.md | 12.2 KB | Q&A | Everyone |
 | TROUBLESHOOTING.md | 9.2 KB | Problem solving | Everyone |
 | PROJECT_SUMMARY.md | 8.4 KB | Project overview | Developers |
 | LICENSE | 1.1 KB | Legal | Everyone |
-| **Total** | **68.8 KB** | Complete docs | All audiences |
+| **Total** | **73.5 KB** | Complete docs | All audiences |
 
 ## 🔍 Find Information By Topic
 
@@ -142,6 +144,7 @@ New to the project? Start with these documents in order:
 - Connection issues → TROUBLESHOOTING.md (Connection Problems)
 - Tracking problems → TROUBLESHOOTING.md (Tracking Problems)
 - Build errors → TROUBLESHOOTING.md (Build Problems)
+- Info.plist conflict → FIX_INFO_PLIST_ERROR.md (Step-by-step fix)
 - Runtime issues → TROUBLESHOOTING.md (Runtime Problems)
 
 ### Advanced Topics

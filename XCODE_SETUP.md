@@ -54,6 +54,17 @@ Click **Next** and choose a location (not inside the cloned repo).
 3. Replace entire contents with `Info.plist` from `iPhoneApp/iPhoneVSLAM/Info.plist`
 4. Save the file
 
+**Important: Verify Info.plist Build Settings**
+
+To avoid "Multiple commands produce Info.plist" error:
+
+1. Select the project in navigator
+2. Select **iPhoneVSLAM** target
+3. Go to **Build Phases** tab
+4. Expand **Copy Bundle Resources**
+5. **If you see `Info.plist` listed**, select it and click the **-** (minus) button to remove it
+6. Info.plist should NOT be in Copy Bundle Resources (Xcode handles it automatically)
+
 ### Step 6: Add Required Capabilities
 
 1. Select the project in navigator
@@ -130,6 +141,17 @@ Click **Next** and choose a location.
 2. Right-click and choose **Open As → Source Code**
 3. Replace contents with `Info.plist` from `MacApp/MacVSLAM/Info.plist`
 4. Save the file
+
+**Important: Verify Info.plist Build Settings**
+
+To avoid "Multiple commands produce Info.plist" error:
+
+1. Select the project in navigator
+2. Select **MacVSLAM** target
+3. Go to **Build Phases** tab
+4. Expand **Copy Bundle Resources**
+5. **If you see `Info.plist` listed**, select it and click the **-** (minus) button to remove it
+6. Info.plist should NOT be in Copy Bundle Resources (Xcode handles it automatically)
 
 ### Step 6: Configure Signing
 
