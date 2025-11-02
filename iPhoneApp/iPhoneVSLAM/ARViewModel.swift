@@ -116,37 +116,45 @@ extension ARViewModel: ARSessionDelegate {
         guard currentTime - lastFrameTime >= frameInterval else { return }
         lastFrameTime = currentTime
         
-        // Update tracking state
-        DispatchQueue.main.async { [weak self] in
-            self?.updateTrackingState(frame.camera.trackingState)
+        // Update tracking state only if changed to avoid unnecessary UI updates
+        let newTrackingState = getTrackingStateDescription(frame.camera.trackingState)
+        if newTrackingState != trackingStateDescription {
+            DispatchQueue.main.async { [weak self] in
+                self?.trackingStateDescription = newTrackingState
+            }
         }
         
-        // Send frame data if streaming and connected
+        // Only process and send frame data if actually streaming and connected
         guard isStreaming, isConnected, let networkManager = networkManager else { return }
         
-        // Prepare frame data
+        // Extract frame data synchronously (ARFrame is not thread-safe)
+        // but do JSON serialization on background thread to avoid blocking
         let frameData = prepareFrameData(frame)
-        networkManager.sendFrameData(frameData)
+        
+        // Send data on background thread
+        DispatchQueue.global(qos: .userInitiated).async {
+            networkManager.sendFrameData(frameData)
+        }
     }
     
-    private func updateTrackingState(_ state: ARCamera.TrackingState) {
+    private func getTrackingStateDescription(_ state: ARCamera.TrackingState) -> String {
         switch state {
         case .normal:
-            trackingStateDescription = "Normal"
+            return "Normal"
         case .notAvailable:
-            trackingStateDescription = "Not Available"
+            return "Not Available"
         case .limited(let reason):
             switch reason {
             case .excessiveMotion:
-                trackingStateDescription = "Limited: Excessive Motion"
+                return "Limited: Excessive Motion"
             case .insufficientFeatures:
-                trackingStateDescription = "Limited: Insufficient Features"
+                return "Limited: Insufficient Features"
             case .initializing:
-                trackingStateDescription = "Initializing"
+                return "Initializing"
             case .relocalizing:
-                trackingStateDescription = "Relocalizing"
+                return "Relocalizing"
             @unknown default:
-                trackingStateDescription = "Limited: Unknown"
+                return "Limited: Unknown"
             }
         }
     }
