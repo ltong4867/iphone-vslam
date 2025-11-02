@@ -72,7 +72,7 @@ iphone-vslam/
 
 4. Configure the project:
    - Select your development team in Signing & Capabilities
-   - Add capability: "Access WiFi Information" (for local network discovery)
+   - Add capabilities: "Camera" and "Access WiFi Information"
    - Ensure Info.plist permissions are present
 
 5. Build and run on your iPhone
@@ -88,7 +88,12 @@ iphone-vslam/
 
 3. Copy all files from `MacApp/MacVSLAM/` into your Xcode project
 
-4. Build and run on your Mac
+4. Configure network capabilities:
+   - In Signing & Capabilities, add "Incoming Connections (Server)"
+   - Add "Outgoing Connections (Client)"
+   - These are required for the server to bind to port 8080
+
+5. Build and run on your Mac
 
 ## Usage
 
@@ -175,6 +180,14 @@ Where:
 - (x₂, y₂, z₂) = Selected point in 3D space
 
 ## Troubleshooting
+
+### Build Error: "Multiple commands produce Info.plist"
+This is a common Xcode build issue. Quick fix:
+1. In Xcode: Select target → Build Phases → Copy Bundle Resources
+2. Remove `Info.plist` if it appears in the list
+3. Clean build folder (⇧⌘K) and rebuild
+
+📖 **Detailed fix guide**: See [FIX_INFO_PLIST_ERROR.md](FIX_INFO_PLIST_ERROR.md)
 
 ### iPhone can't connect to Mac
 - Verify both devices are on the same WiFi network

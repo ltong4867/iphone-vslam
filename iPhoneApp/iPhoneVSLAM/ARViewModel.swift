@@ -9,6 +9,7 @@ class ARViewModel: NSObject, ObservableObject {
     @Published var isStreaming: Bool = false
     @Published var hasLiDAR: Bool = false
     @Published var trackingStateDescription: String = "Unknown"
+    @Published var isARSessionReady: Bool = false
     
     private var arView: ARView?
     private var arSession: ARSession?
@@ -26,24 +27,39 @@ class ARViewModel: NSObject, ObservableObject {
         self.arSession = arView.session
         arView.session.delegate = self
         
-        // Configure AR session
-        let configuration = ARWorldTrackingConfiguration()
-        
-        // Enable scene depth if LiDAR is available
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-            configuration.sceneReconstruction = .mesh
-            hasLiDAR = true
-            statusText = "LiDAR enabled"
-        } else {
-            hasLiDAR = false
-            statusText = "Visual tracking only"
+        // Start AR session asynchronously to avoid blocking UI
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            
+            // Configure AR session
+            let configuration = ARWorldTrackingConfiguration()
+            
+            // Enable scene depth if LiDAR is available
+            if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
+                configuration.sceneReconstruction = .mesh
+                DispatchQueue.main.async {
+                    self.hasLiDAR = true
+                    self.statusText = "LiDAR enabled"
+                }
+            } else {
+                DispatchQueue.main.async {
+                    self.hasLiDAR = false
+                    self.statusText = "Visual tracking only"
+                }
+            }
+            
+            // Enable plane detection
+            configuration.planeDetection = [.horizontal, .vertical]
+            
+            // Run the session
+            arView.session.run(configuration)
+            
+            // Update UI on main thread
+            DispatchQueue.main.async {
+                self.isARSessionReady = true
+                self.statusText = self.hasLiDAR ? "Ready with LiDAR" : "Ready"
+            }
         }
-        
-        // Enable plane detection
-        configuration.planeDetection = [.horizontal, .vertical]
-        
-        // Run the session
-        arView.session.run(configuration)
     }
     
     func checkLiDARAvailability() {

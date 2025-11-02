@@ -101,6 +101,29 @@ System Preferences → Security & Privacy → Firewall
 
 ## Build Problems
 
+### Problem: "Multiple commands produce Info.plist"
+
+**Full Error:**
+```
+Multiple commands produce '/path/to/DerivedData/.../Info.plist'
+Target 'iPhoneVSLAM' has copy command from '..../Info.plist' to '..../Info.plist'
+Target 'iPhoneVSLAM' has process command with output '..../Info.plist'
+```
+
+**Cause:** Info.plist is being both processed automatically by Xcode AND copied as a resource, causing a conflict.
+
+**Solution:**
+1. In Xcode, select the project in navigator
+2. Select the **iPhoneVSLAM** (or **MacVSLAM**) target
+3. Go to **Build Phases** tab
+4. Expand **Copy Bundle Resources** section
+5. Look for `Info.plist` in the list
+6. If found, select `Info.plist` and click the **-** (minus) button to remove it
+7. Clean build folder: **Product → Clean Build Folder** (⇧⌘K)
+8. Rebuild the project
+
+**Explanation:** Xcode automatically processes Info.plist files and embeds them in the app bundle. If Info.plist is also added to "Copy Bundle Resources", it creates a conflict where two build commands try to produce the same output file. The solution is to ensure Info.plist is NOT in the Copy Bundle Resources phase.
+
 ### Problem: "No such module 'RealityKit'"
 
 **For iPhone:**
@@ -136,6 +159,49 @@ iPhone Settings → General → VPN & Device Management
 ---
 
 ## Runtime Problems
+
+### Problem: Mac app shows "Server Stopped" or "Operation not permitted" error
+
+**Error in Console:**
+```
+nw_listener_socket_inbox_create_socket bind(5, ::.8080) tcp failed [1: Operation not permitted]
+Sandbox is preventing this process from reading networkd settings file
+```
+
+**Cause:** Missing network entitlements in Mac app.
+
+**Solution:**
+1. In Xcode, select **MacVSLAM** target
+2. Go to **Signing & Capabilities** tab
+3. Click **+ Capability**
+4. Add **"Incoming Connections (Server)"**
+5. Add **"Outgoing Connections (Client)"**
+6. Clean build folder (⇧⌘K) and rebuild
+7. If still failing, try disabling App Sandbox for development
+
+**Alternative:** If using App Sandbox, add network entitlements to your `.entitlements` file:
+```xml
+<key>com.apple.security.network.server</key>
+<true/>
+<key>com.apple.security.network.client</key>
+<true/>
+```
+
+### Problem: iPhone app doesn't request camera permission
+
+**Symptoms:**
+- No camera permission prompt appears
+- Black screen or no AR view
+- No console output
+
+**Solutions:**
+1. Verify camera capability is added:
+   - Target → Signing & Capabilities → **"Camera"** capability
+2. Delete app from device and reinstall (fresh install triggers permission prompt)
+3. Manually enable in device Settings:
+   - Settings → Privacy & Security → Camera → Enable for iPhoneVSLAM
+4. Check Info.plist has `NSCameraUsageDescription` key
+5. Restart device if permission system is stuck
 
 ### Problem: App crashes on launch
 

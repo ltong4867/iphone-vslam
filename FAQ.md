@@ -42,6 +42,17 @@
 3. Ensure your device is registered in your Apple Developer account
 4. Try cleaning the build folder (⇧⌘K) and rebuilding
 
+### Q: I get "Multiple commands produce Info.plist" error when building. How do I fix it?
+**A:** This occurs when Info.plist is accidentally added to the Copy Bundle Resources build phase. To fix:
+1. In Xcode, select your project in the navigator
+2. Select the target (iPhoneVSLAM or MacVSLAM)
+3. Go to **Build Phases** tab
+4. Expand **Copy Bundle Resources**
+5. If you see `Info.plist` listed, select it and click the **-** (minus) button to remove it
+6. Clean build folder (⇧⌘K) and rebuild
+
+Info.plist should NOT be in Copy Bundle Resources because Xcode automatically processes it. Having it in both places causes a conflict.
+
 ---
 
 ## Connection Issues
@@ -242,9 +253,31 @@
 
 ### Q: What permissions does the app need?
 **A:**
-- **Camera**: Required for ARKit and VSLAM
-- **Local Network**: Required to connect to Mac
-- Both are clearly disclosed in the app
+- **iPhone App:**
+  - **Camera**: Required for ARKit and VSLAM
+  - **Local Network**: Required to connect to Mac
+  - Both are clearly disclosed in the app
+- **Mac App:**
+  - **Incoming Network Connections**: Required to run the server on port 8080
+  - **Outgoing Network Connections**: For future features
+  - These must be added in Xcode under Signing & Capabilities
+
+### Q: The Mac app says "Server Stopped" and won't start. What's wrong?
+**A:** The Mac app needs network entitlements:
+1. In Xcode, select MacVSLAM target
+2. Go to Signing & Capabilities
+3. Add "Incoming Connections (Server)" capability
+4. Add "Outgoing Connections (Client)" capability
+5. Rebuild the app
+
+Without these, macOS sandbox prevents the app from binding to port 8080.
+
+### Q: iPhone app doesn't ask for camera permission. How do I fix it?
+**A:**
+1. Ensure "Camera" capability is added in Xcode (target → Signing & Capabilities)
+2. Delete the app and reinstall (triggers fresh permission prompt)
+3. Or manually enable: Settings → Privacy & Security → Camera → iPhoneVSLAM
+4. Restart the device if permissions seem stuck
 
 ---
 
